@@ -6,6 +6,8 @@ import styled, { ThemeProvider, createGlobalStyle } from 'styled-components';
 import Navigation from './components/Navigation/Navigation';
 import Home from './pages/Home';
 import Quiz from './pages/Quiz';
+import Discover from './pages/Discover';
+import SavedArtworks from './pages/SavedArtworks';
 import Profile from './pages/Profile';
 import Explore from './pages/Explore';
 import ArtworkDetail from './pages/ArtworkDetail';
@@ -144,6 +146,8 @@ function App() {
             <Routes>
               <Route path="/" element={<Home />} />
               <Route path="/quiz" element={<Quiz />} />
+              <Route path="/discover" element={<Discover />} />
+              <Route path="/saved/:sessionId" element={<SavedArtworks />} />
               <Route path="/profile/:sessionId" element={<Profile />} />
               <Route path="/explore" element={<Explore />} />
               <Route path="/artwork/:artworkId" element={<ArtworkDetail />} />

@@ -282,7 +282,7 @@ def add_column_descriptions(table_ref, column_mapping):
             field.name,
             field.field_type,
             mode=field.mode,
-            description=description,
+            description=description, # type: ignore
             fields=field.fields
         )
         new_schema.append(new_field)

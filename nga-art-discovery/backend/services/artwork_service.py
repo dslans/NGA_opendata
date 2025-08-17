@@ -98,14 +98,34 @@ class ArtworkService:
         ),
         contrasting_pairs AS (
             SELECT 
-                a1.* as artwork1,
-                a2.* as artwork2
+                a1.objectid as artwork1_objectid,
+                a1.title as artwork1_title,
+                a1.displaydate as artwork1_displaydate,
+                a1.medium as artwork1_medium,
+                a1.dimensions as artwork1_dimensions,
+                a1.classification as artwork1_classification,
+                a1.artist_name as artwork1_artist_name,
+                a1.artist_dates as artwork1_artist_dates,
+                a1.iiifurl as artwork1_iiifurl,
+                a1.width as artwork1_width,
+                a1.height as artwork1_height,
+                a2.objectid as artwork2_objectid,
+                a2.title as artwork2_title,
+                a2.displaydate as artwork2_displaydate,
+                a2.medium as artwork2_medium,
+                a2.dimensions as artwork2_dimensions,
+                a2.classification as artwork2_classification,
+                a2.artist_name as artwork2_artist_name,
+                a2.artist_dates as artwork2_artist_dates,
+                a2.iiifurl as artwork2_iiifurl,
+                a2.width as artwork2_width,
+                a2.height as artwork2_height
             FROM diverse_artworks a1
             JOIN diverse_artworks a2 ON a1.objectid < a2.objectid
             WHERE (a1.simple_type != a2.simple_type OR a1.era != a2.era)
             ORDER BY RAND()
         )
-        SELECT artwork1.*, artwork2.*
+        SELECT *
         FROM contrasting_pairs
         LIMIT 1
         """
@@ -116,11 +136,11 @@ class ArtworkService:
             return await self._get_random_artworks(2)
         
         # Split the result into two artworks
-        artwork1_cols = [col for col in result.columns if col.startswith('artwork1.')]
-        artwork2_cols = [col for col in result.columns if col.startswith('artwork2.')]
+        artwork1_cols = [col for col in result.columns if col.startswith('artwork1_')]
+        artwork2_cols = [col for col in result.columns if col.startswith('artwork2_')]
         
-        artwork1 = {col.replace('artwork1.', ''): result.iloc[0][col] for col in artwork1_cols}
-        artwork2 = {col.replace('artwork2.', ''): result.iloc[0][col] for col in artwork2_cols}
+        artwork1 = {col.replace('artwork1_', ''): result.iloc[0][col] for col in artwork1_cols}
+        artwork2 = {col.replace('artwork2_', ''): result.iloc[0][col] for col in artwork2_cols}
         
         return [artwork1, artwork2]
     
@@ -160,10 +180,8 @@ class ArtworkService:
             FROM similar_artworks 
             ORDER BY RAND() 
             LIMIT 1
-        )
-        ORDER BY RAND()
-        LIMIT 2
-        """
+        )     ORDER BY RAND()   LIMIT 2
+                """
         
         result = self.bq_client.query(query).to_dataframe()
         return result.to_dict('records') if not result.empty else await self._get_random_artworks(2)
@@ -207,15 +225,43 @@ class ArtworkService:
     async def _generate_comparison_question(self, artwork_a: Artwork, artwork_b: Artwork, difficulty: int) -> str:
         """Generate a friendly comparison question using Gemini"""
         try:
+            # Create context-aware questions based on the artworks
             if difficulty == 1:
-                prompt_template = "Which of these two artworks appeals to you more?"
+                # Simple preference questions for beginners
+                questions = [
+                    "Which of these artworks speaks to you more?",
+                    "Which one catches your eye first?",
+                    "Which artwork makes you feel more curious?",
+                    "Which one would you be more interested in learning about?"
+                ]
             elif difficulty == 2:
-                prompt_template = "Both artworks share similarities - which one draws your attention more?"
+                # More nuanced questions for intermediate
+                if artwork_a.artist_name == artwork_b.artist_name:
+                    questions = [
+                        f"Both works are by {artwork_a.artist_name} - which style do you prefer?",
+                        "Which of these pieces by the same artist appeals to you more?"
+                    ]
+                elif artwork_a.classification == artwork_b.classification:
+                    questions = [
+                        f"Both are {artwork_a.classification}s - which approach do you find more compelling?",
+                        "These pieces share a medium - which execution draws you in more?"
+                    ]
+                else:
+                    questions = [
+                        "Both artworks share similarities - which one draws your attention more?",
+                        "Which of these works resonates more with your taste?"
+                    ]
             else:
-                prompt_template = "These artworks have subtle differences - which one resonates with you?"
+                # Advanced questions focusing on subtle differences
+                questions = [
+                    "These artworks have subtle differences - which one resonates with you?",
+                    "Look closely at both pieces - which one feels more meaningful to you?",
+                    "Which work demonstrates the artistic approach you find more compelling?"
+                ]
             
-            # For now, return the template. Later, we can enhance with Gemini-generated questions
-            return prompt_template
+            # For now, use the first question in each category
+            # Later, we can use Gemini to generate more personalized questions
+            return questions[0]
             
         except Exception as e:
             logger.error(f"Error generating comparison question: {e}")

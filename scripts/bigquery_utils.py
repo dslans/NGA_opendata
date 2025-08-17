@@ -47,7 +47,7 @@ def list_tables_with_info():
             table_ref = client.get_table(table.reference)
             logger.info(f"Table: {table_ref.table_id}")
             logger.info(f"  Rows: {table_ref.num_rows:,}")
-            logger.info(f"  Size: {table_ref.num_bytes / (1024*1024):.2f} MB")
+            logger.info(f"  Size: {table_ref.num_bytes / (1024*1024):.2f} MB") # type: ignore
             logger.info(f"  Columns: {len(table_ref.schema)}")
             if table_ref.description:
                 logger.info(f"  Description: {table_ref.description}")

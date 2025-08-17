@@ -70,7 +70,8 @@ class RecommendationService:
             return RecommendationResponse(
                 session_id=session_id,
                 recommendations=recommendations,
-                total_count=len(recommendations)
+                total_count=len(recommendations),
+                next_page_token=None  # or provide the appropriate token if pagination is implemented
             )
             
         except Exception as e:
@@ -78,7 +79,8 @@ class RecommendationService:
             return RecommendationResponse(
                 session_id=session_id,
                 recommendations=[],
-                total_count=0
+                total_count=0,
+                next_page_token=None
             )
     
     async def chat_with_guide(self, message: str, session_id: str, context: Dict[str, Any]) -> str:
@@ -337,7 +339,10 @@ class RecommendationService:
                     artwork=artwork,
                     relevance_score=0.8,  # Default high relevance for matched preferences
                     explanation=f"Based on your preference for {artwork.classification or 'this style'}",
-                    similarity_reasons=[artwork.classification, artwork.creation_date or "this time period"]
+                    similarity_reasons=[
+                        artwork.classification or "Unknown",
+                        artwork.creation_date or "this time period"
+                    ]
                 )
                 recommendations.append(recommended)
             
@@ -414,6 +419,7 @@ class RecommendationService:
             medium=row.get('medium'),
             dimensions=row.get('dimensions'),
             classification=row.get('classification'),
+            description=row.get('description', ''),  # Added description field
             image_url=f"{base_url}/full/600,/0/default.jpg" if base_url else "",
             thumbnail_url=f"{base_url}/full/300,/0/default.jpg" if base_url else ""
         )

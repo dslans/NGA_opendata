@@ -118,7 +118,7 @@ const Profile = () => {
 
   const loadProfile = async () => {
     try {
-      const response = await axios.get(`${API_BASE_URL}/profile/${sessionId}`);
+      const response = await axios.get(`${API_BASE_URL}/api/profile/${sessionId}`);
       setProfile(response.data);
     } catch (error) {
       console.error('Error loading profile:', error);
@@ -128,8 +128,8 @@ const Profile = () => {
 
   const loadRecommendations = async () => {
     try {
-      const response = await axios.get(`${API_BASE_URL}/recommendations/${sessionId}`);
-      setRecommendations(response.data.artworks || []);
+      const response = await axios.get(`${API_BASE_URL}/api/recommendations/${sessionId}`);
+      setRecommendations(response.data.recommendations?.map(rec => rec.artwork) || []);
     } catch (error) {
       console.error('Error loading recommendations:', error);
       setError('Failed to load recommendations. Please try again.');
@@ -167,7 +167,7 @@ const Profile = () => {
           <Section>
             <SectionTitle>Your Art Taste</SectionTitle>
             <ProfileDescription>
-              {profile.description || 'Based on your quiz responses, we\'ve created a personalized profile that captures your unique art preferences.'}
+              {profile.personality_summary || 'Based on your quiz responses, we\'ve created a personalized profile that captures your unique art preferences.'}
             </ProfileDescription>
           </Section>
         )}
@@ -177,14 +177,14 @@ const Profile = () => {
           {recommendations.length > 0 ? (
             <ArtworkGrid>
               {recommendations.map((artwork) => (
-                <ArtworkCard key={artwork.artwork_id}>
+                <ArtworkCard key={artwork.id}>
                   <ArtworkImage 
                     src={artwork.image_url || '/api/placeholder/200/150'} 
                     alt={artwork.title}
                   />
                   <ArtworkInfo>
                     <ArtworkTitle>{artwork.title}</ArtworkTitle>
-                    <ArtworkArtist>{artwork.artist || 'Unknown Artist'}</ArtworkArtist>
+                    <ArtworkArtist>{artwork.artist_name || 'Unknown Artist'}</ArtworkArtist>
                   </ArtworkInfo>
                 </ArtworkCard>
               ))}

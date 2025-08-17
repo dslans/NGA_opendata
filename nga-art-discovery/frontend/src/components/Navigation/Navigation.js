@@ -67,7 +67,7 @@ const Navigation = () => {
         <Logo to="/">NGA Discovery</Logo>
         <NavLinks>
           <NavLink to="/" isActive={isActive('/')}>Home</NavLink>
-          <NavLink to="/quiz" isActive={isActive('/quiz')}>Quiz</NavLink>
+          <NavLink to="/discover" isActive={isActive('/discover')}>Discover</NavLink>
           <NavLink to="/explore" isActive={isActive('/explore')}>Explore</NavLink>
         </NavLinks>
       </NavContent>

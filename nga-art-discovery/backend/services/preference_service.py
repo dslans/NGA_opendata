@@ -185,13 +185,10 @@ class PreferenceService:
                 preference_score FLOAT64 NOT NULL,
                 interaction_type STRING NOT NULL,
                 step INTEGER NOT NULL,
-                timestamp TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP(),
+                timestamp TIMESTAMP NOT NULL,
                 metadata JSON
-            )
-            PARTITION BY DATE(timestamp)
-            CLUSTER BY session_id, interaction_type
+            ) PARTITION BY DATE(timestamp) CLUSTER BY session_id, interaction_type
             """
-            
             query_job = self.bq_client.query(create_table_query)
             query_job.result()
             
